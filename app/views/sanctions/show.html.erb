@@ -1,0 +1,16 @@
+<h1 class="my-4">Sanction Detay</h1>
+
+<div class="card">
+  <div class="card-body">
+    <h5 class="card-title"><%= @sanction.name %></h5>
+    <p class="card-text"><strong>Entity Type:</strong> <%= @sanction.entity_type %></p>
+    <p class="card-text"><strong>Country:</strong> <%= @sanction.country.presence || "—" %></p>
+    <p class="card-text"><strong>Birthdate:</strong> <%= @sanction.birthdate %></p>
+    <p class="card-text"><strong>Registration Number:</strong> <%= @sanction.registration_number.presence || "—" %></p>
+    <p class="card-text"><strong>Incorporation Date:</strong> <%= @sanction.incorporation_date.presence || "—" %></p>
+
+    <%= link_to "Listeye Geri Dön", sanctions_path, class: "btn btn-secondary" %>
+    <%= link_to "Düzenle", edit_sanction_path(@sanction), class: "btn btn-primary" %>
+    <%= link_to "Sil", sanction_path(@sanction), data: { turbo_method: :delete, confirm: "Bu kaydı silmek istediğine emin misin?" }, class: "btn btn-danger" %>
+  </div>
+</div>

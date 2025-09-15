@@ -1,0 +1,151 @@
+<h1 class="my-4 text-center">Sanctions List</h1>
+
+<!-- 🔎 Arama Formu -->
+<%= form_with url: sanctions_path, method: :get, local: true, class: "mb-3" do %>
+  <div class="row g-2">
+    <!-- İsim -->
+    <div class="col-md-3">
+      <%= text_field_tag :q, params[:q], class: "form-control", placeholder: "İsim veya Firma Adı" %>
+    </div>
+
+    <!-- Ülke -->
+    <div class="col-md-3">
+      <%= text_field_tag :country, params[:country], class: "form-control", placeholder: "Ülke (ör: Russia)" %>
+    </div>
+
+    <!-- Person ve Firma'ya göre değişecek alanlar -->
+    <div class="col-md-3">
+      <!-- Doğum Tarihi (sadece Person için) -->
+      <%= date_field_tag :birthdate, params[:birthdate], class: "form-control person-field", placeholder: "Doğum Tarihi" %>
+
+      <!-- Firma için alanlar -->
+      <%= text_field_tag :registration_number, params[:registration_number], class: "form-control mt-1 company-field d-none", placeholder: "Kayıtlı No" %>
+      <%= date_field_tag :incorporation_date, params[:incorporation_date], class: "form-control mt-1 company-field d-none", placeholder: "Kuruluş Tarihi" %>
+    </div>
+
+    <!-- Entity Type -->
+    <div class="col-md-2">
+      <%= select_tag :entity_type, options_for_select([["Person", "Person"], ["Firma", "LegalEntity"]], params[:entity_type]), class: "form-select", id: "entityTypeSelect" %>
+    </div>
+
+    <!-- Ara butonu -->
+    <div class="col-md-1">
+      <button class="btn btn-outline-primary w-100" type="submit">Ara</button>
+    </div>
+  </div>
+<% end %>
+
+<hr>
+
+<!-- 📂 Veritabanı Sonuçları -->
+<h2 class="my-4">Veritabanı Sonuçları</h2>
+<% if @sanctions.any? %>
+  <table class="table table-bordered text-center">
+    <thead class="table-dark">
+      <tr>
+        <th>Ad</th>
+        <th>Ülke</th>
+        <th>Doğum Tarihi</th>
+        <th>Kayıt No</th>
+        <th>Kuruluş Tarihi</th>
+        <th>İşlem</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @sanctions.each do |s| %>
+        <tr>
+          <td><%= s.name %></td>
+          <td><%= s.country %></td>
+          <td><%= s.birthdate %></td>
+          <td><%= s.registration_number %></td>
+          <td><%= s.incorporation_date %></td>
+          <td>
+            <%= link_to "Düzenle", edit_sanction_path(s), class: "btn btn-sm btn-primary" %>
+            <%= link_to "Sil", sanction_path(s), data: { turbo_method: :delete, turbo_confirm: "Emin misin?" }, class: "btn btn-sm btn-danger" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <div class="alert alert-info">Henüz kayıt eklenmedi.</div>
+<% end %>
+
+<hr>
+
+<!-- 🌍 API Sonuçları -->
+<h2 class="my-4">API Sonuçları</h2>
+<% if @api_results.any? %>
+  <table class="table table-hover table-bordered text-center">
+    <thead class="table-dark">
+      <tr>
+        <th>Ad</th>
+        <th>Ülke</th>
+
+        <% if params[:entity_type] == "Person" %>
+          <th>Doğum Tarihi</th>
+        <% else %>
+          <th>Kayıt No</th>
+          <th>Kuruluş Tarihi</th>
+        <% end %>
+
+        <th>Dataset</th>
+        <th>Skor</th>
+        <th>İşlem</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @api_results.each do |r| %>
+        <tr>
+          <td><%= r[:name].is_a?(Array) ? r[:name].first : r[:name] %></td>
+          <td><%= r[:country] %></td>
+
+          <% if params[:entity_type] == "Person" %>
+            <td><%= r[:birthdate] %></td>
+          <% else %>
+            <td><%= r[:registration_number] %></td>
+            <td><%= r[:incorporation_date] %></td>
+          <% end %>
+
+          <td><%= r[:dataset] %></td>
+          <td><%= (r[:score] * 100).round(0) %>%</td>
+          <td>
+            <%= button_to "Veritabanına Kaydet", sanctions_path(sanction: {
+                name: (r[:name].is_a?(Array) ? r[:name].first : r[:name]),
+                country: r[:country],
+                birthdate: r[:birthdate],
+                registration_number: r[:registration_number],
+                incorporation_date: r[:incorporation_date],
+                entity_type: params[:entity_type]
+              }),
+              method: :post, class: "btn btn-warning btn-sm" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% elsif params[:q].present? %>
+  <div class="alert alert-warning">API’de sonuç bulunamadı.</div>
+<% end %>
+
+<!-- Javascript: Entity Type seçimine göre alanları göster/gizle -->
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const entitySelect = document.getElementById("entityTypeSelect");
+    const personFields = document.querySelectorAll(".person-field");
+    const companyFields = document.querySelectorAll(".company-field");
+
+    function toggleFields() {
+      if (entitySelect.value === "Person") {
+        personFields.forEach(f => f.classList.remove("d-none"));
+        companyFields.forEach(f => f.classList.add("d-none"));
+      } else {
+        personFields.forEach(f => f.classList.add("d-none"));
+        companyFields.forEach(f => f.classList.remove("d-none"));
+      }
+    }
+
+    entitySelect.addEventListener("change", toggleFields);
+    toggleFields(); // sayfa yüklenince çalışsın
+  });
+</script>

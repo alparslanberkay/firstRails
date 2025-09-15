@@ -1,0 +1,55 @@
+/*
+ * This is a manifest file that'll be compiled into application.css.
+ *
+ * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
+ * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
+ * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
+ * depending on specificity.
+ *
+ * Consider organizing styles into separate files for maintainability.
+ */
+
+/* Genel yazı tipi */
+body {
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Başlıklar */
+h1, h2, h3, h4, h5 {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  text-align: center; /* ortalı başlık */
+  margin-bottom: 1.5rem; /* başlık altına boşluk */
+}
+
+/* Tablolar */
+.table {
+  background-color: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.table thead th {
+  text-align: center;
+}
+
+.table td, .table th {
+  vertical-align: middle;
+  text-align: center;
+}
+
+/* Flash mesajlarını ortala */
+.alert {
+  max-width: 800px;
+  margin: 0 auto 20px auto; /* ortala + altta boşluk */
+}
+
+/* Tablo hover efekti */
+.table-hover tbody tr:hover {
+  background-color: #f5f5f5;
+}
+
+
+
+
+

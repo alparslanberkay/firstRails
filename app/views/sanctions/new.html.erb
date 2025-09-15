@@ -1,0 +1,37 @@
+<h1 class="my-4">Yeni Sanction Ekle</h1>
+
+<%= form_with model: @sanction, local: true, class: "needs-validation" do |form| %>
+  <div class="mb-3">
+    <%= form.label :name, class: "form-label" %>
+    <%= form.text_field :name, class: "form-control" %>
+  </div>
+
+  <div class="mb-3">
+    <%= form.label :entity_type, class: "form-label" %>
+    <%= form.select :entity_type, ["Person", "Company"], {}, class: "form-select" %>
+  </div>
+
+  <div class="mb-3">
+    <%= form.label :country, class: "form-label" %>
+    <%= form.text_field :country, class: "form-control" %>
+  </div>
+
+  <div class="mb-3">
+    <%= form.label :birthdate, class: "form-label" %>
+    <%= form.date_field :birthdate, class: "form-control" %>
+  </div>
+
+  <div class="mb-3">
+    <%= form.label :registration_number, class: "form-label" %>
+    <%= form.text_field :registration_number, class: "form-control" %>
+  </div>
+
+  <div class="mb-3">
+    <%= form.label :incorporation_date, class: "form-label" %>
+    <%= form.date_field :incorporation_date, class: "form-control" %>
+  </div>
+
+  <%= form.submit "Kaydet", class: "btn btn-primary" %>
+<% end %>
+
+<%= link_to "Listeye Geri Dön", sanctions_path, class: "btn btn-secondary mt-3" %>
